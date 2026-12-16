@@ -19,3 +19,6 @@ seasons_page.py 영상.mp4 표지.jpg 새폴더 --hallasan 으로 40초 H.264/AA
 
 ## 세로형 안내
 render.py brief.json은 15초 안내용이다. 예시 {"label":"수업 안내","subject":"class","slug":"lesson","dates":{},"scenes":[["수업 준비","일정을 확인해요"],["교육포털","과정을 찾아요"],["신청 확인","내역을 살펴봐요"]]}. subject는 class 또는 rain이다. dates에는 출처별 날짜를 기록하고 충돌 시 확정 문구를 보류한다. 장면의 그림과 안내 내용이 일치하는지 점검한다.
+
+## 글꼴 비교 및 선택 적용
+글꼴 비교나 교체 요청은 이 폴더의 형제 폴더인 ../video-typography/SKILL.md를 읽고 진행한다. travel_eight.py의 설정 JSON에 fonts 객체로 변경할 컷 번호와 로컬 글꼴 파일의 실제 파일 경로를 지정한다. 예시 {"fonts":{"2":"./example.ttf"}}. 지정하지 않은 컷, 장소명과 AI 재현 표시는 기존 글꼴이다. 기존 설정의 clips·labels·place·effects와 원본을 유지한다. 비교 시안은 영상에 자동 적용되지 않는다. 상대 경로는 실행 폴더 기준이다. example.ttf는 예시 이름이며 제공하지 않는다.

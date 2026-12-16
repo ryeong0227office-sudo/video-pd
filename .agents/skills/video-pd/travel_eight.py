@@ -16,17 +16,28 @@ W,H=1280,720
 if len(sys.argv) not in (3,4):raise SystemExit('board1 board2 [settings.json]')
 cfg=json.loads(Path(sys.argv[3]).read_text(encoding='utf-8-sig')) if len(sys.argv)==4 else {}
 if isinstance(cfg,list):cfg={'labels':cfg,'place':cfg[0] if cfg else ''}
-if set(cfg)-{'labels','place','clips','effects'}:raise ValueError('Unknown option')
+if set(cfg)-{'labels','place','clips','effects','fonts'}:raise ValueError('Unknown option')
 if ('labels' in cfg) != ('place' in cfg) and cfg.get('place')!='제주 한라산':
  raise ValueError('Supply place and eight labels together')
 if not isinstance(cfg.get('effects',True),bool):raise ValueError('effects must be boolean')
 names=cfg.get('labels',['한라산의 사계','철쭉이 물들인 봄','숲이 깊어지는 여름','구름 사이로 빛나는 백록담','단풍 따라 걷는 가을','노을에 물드는 영실','눈꽃이 피는 겨울','다음 계절에도, 우리 여기서 만나요'])
 place=cfg.get('place','제주 한라산')
 if not isinstance(names,list) or len(names)!=8:raise ValueError('Need eight captions')
+fonts=cfg.get('fonts',{})
+if not isinstance(fonts,dict) or set(fonts)-set('12345678'):raise ValueError('Use caption slots 1-8')
+paths=[FONT]*9
+if fonts:
+ import runpy
+ helper=runpy.run_path(str(Path(__file__).resolve().parents[1]/'video-typography'/'compare.py'))
+ for k,path in fonts.items():
+  paths[int(k)-1]=helper['font_path'](path)
+font_filters=[x.replace(':',r'\:') for x in paths]
 for i,n in enumerate(names+[place]):
  size=76 if i==0 else 46 if i==8 else 58
- if not isinstance(n,str) or not n.strip() or not re.fullmatch('[가-힣a-zA-Z0-9 ·,.!?-]+',n) or ImageFont.truetype(FONT,size).getlength(n)>1100:
+ if not isinstance(n,str) or not n.strip() or not re.fullmatch('[가-힣a-zA-Z0-9 ·,.!?-]+',n) or ImageFont.truetype(paths[i],size).getlength(n)>1100:
   raise ValueError(f'Check caption or place {i+1}')
+ if str(i+1) in fonts:
+  helper['check'](paths[i],n,size)
 clips=cfg.get('clips',{})
 if not isinstance(clips,dict) or set(clips)-set('12345678'):raise ValueError('Clip indices 1 to 8')
 for k,f in clips.items():
@@ -73,7 +84,7 @@ vf=[]
 for i,s in enumerate(names):
 
  x='(w-tw)/2' if i in (0,7) else '84'
- vf.append(f"drawtext=fontfile='{FONT_FILTER}':text='{s}':fontsize={76 if i==0 else 58}:x={x}:y=540:fontcolor=white:shadowcolor=black:shadowx=2:shadowy=3:alpha='clip((t-{5*i+0.25})*2,0,1)*clip(({5*i+4.8}-t)*2,0,1)'")
+ vf.append(f"drawtext=fontfile='{font_filters[i]}':text='{s}':fontsize={76 if i==0 else 58}:x={x}:y=540:fontcolor=white:shadowcolor=black:shadowx=2:shadowy=3:alpha='clip((t-{5*i+0.25})*2,0,1)*clip(({5*i+4.8}-t)*2,0,1)'")
 vf.append(f"drawtext=fontfile='{FONT_FILTER}':text='{place}':fontsize=46:x=(w-tw)/2:y=450:fontcolor=0xffdfa0:shadowcolor=black:shadowx=2:shadowy=2:alpha='clip((t-35.15)*2,0,1)'")
 vf+=[f"drawtext=fontfile='{FONT_FILTER}':text='AI 재현':fontsize=22:x=w-tw-44:y=36:fontcolor=white:shadowx=1:shadowy=1","fade=in:d=0.6","fade=out:st=39:d=1"]
 p=sp.Popen(['ffmpeg','-n','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s','1280x720','-r','30','-i','-','-i',audio.name,'-map','0:v','-map','1:a','-vf',','.join(vf),'-c:v','libx264','-threads','4','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-af','afade=in:d=1.5,afade=out:st=37.5:d=2.5','-movflags','+faststart','travel-eight.mp4'],stdin=sp.PIPE)
