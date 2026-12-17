@@ -77,3 +77,24 @@ AGENTS.md에서 대상, 검수 항목과 승인 조건을 조정하세요. .agen
 ~~~
 
 이 기능은 사계절 8컷 편집기용입니다. 기본 제목과 장소명, AI 표시를 유지하려면 첫 컷을 지정하지 마세요. 글꼴에 따라 같은 크기에서도 글자 폭이 달라집니다.
+
+## 5. 인스타그램과 직업 소개 영상 실습
+
+> $video-pd 한라산 실습 영상의 가로 구도를 유지한 채 위아래를 흐리게 채워 인스타용 릴스와 캡션 초안을 보여 줘. 외부에 올리지 마.
+
+효과음 혼합 전 PowerShell에서 `ffmpeg -hide_banner -h filter=alimiter | Select-String latency`를 실행하세요. latency가 표시되지 않으면 효과음 혼합을 생략하고 일반 변환만 사용하세요. 입력은 영상 길이 정보가 있는 일반 가로형 MP4를 사용하세요.
+
+4단계의 preview 폴더에서 아래 첫 명령을 실행합니다. 두 번째는 본인이 준비한 동기화된 효과음 파일 synced.wav가 있을 때만 실행합니다. 같은 이름이 있으면 다른 출력 이름을 쓰세요.
+
+~~~powershell
+python ../.agents/skills/video-pd/reel_mix.py travel-eight.mp4 reel.mp4
+python ../.agents/skills/video-pd/reel_mix.py travel-eight.mp4 reel-fx.mp4 --foley synced.wav --gain 0.42
+~~~
+
+가로 영상을 1080×1920 화면 가운데 놓고 위아래에 흐린 배경을 만듭니다. 원본에 효과음이 있으면 첫 명령만 사용하세요. 효과음 파일은 포함하지 않습니다. FFmpeg의 gblur, overlay, amix, alimiter 필터가 필요합니다.
+
+> $video-pd 가상의 연구자가 일하는 60초 직업 소개 다큐를 기획해 줘. 무료 생성 방법과 대안을 비교하고, 손동작 한 컷부터 시험해 줘. 마지막에 캡션과 개선 후보를 제안해 줘.
+
+영상 기획·무료 도구 조사·대체 방법 검토·직원별 시안 비교·캡션·회고는 Codex에서 진행합니다. 다른 직원이나 외부 영상 모델, 무료 크레딧은 제공하지 않습니다. reel_mix.py는 완성된 가로 영상을 변환하는 도구입니다. 직업 영상의 장면과 움직임은 별도로 준비합니다.
+
+기존 사용자는 최신 ZIP을 새 폴더에 풀고 그 폴더를 Codex에서 열어 주세요. 개인 규칙과 원본은 기존 폴더에 보존하세요. 판단·승인 기준은 [AGENTS.md](AGENTS.md), 도구 실행 순서는 [영상 제작 PD 스킬](.agents/skills/video-pd/SKILL.md)에 있습니다.
